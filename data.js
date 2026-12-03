@@ -141,9 +141,9 @@ Modelado y gestión de bases de datos relacionales y NoSQL con SQL Server y Mong
 Conocimientos de sistemas operativos, redes, arquitectura de computadoras y metodologías ágiles.
 Integración de conocimientos en proyectos reales mediante laboratorios y práctica supervisada.`,
         progress: {
-            approved: 10,
+            approved: 12,
             total: 18,
-            inProgress: 4
+            inProgress: 2
         },
         img: "https://upload.wikimedia.org/wikipedia/commons/6/67/UTN_logo.jpg",
         link: "",
@@ -161,7 +161,7 @@ Explica la "regla de los 3 contextos" para trabajar con IA sin perder claridad n
 Aborda la fatiga por IA y cómo gestionarla mediante una infografía práctica.
 Todo el contenido llega a través de una comunidad privada de WhatsApp, con consejos, noticias y regalos exclusivos.`,
         img: "https://thebigschool.com/wp-content/uploads/2024/09/BigSchool_Logo_white.svg",
-        link: "https://certificados.thebigschool.com/wp-content/uploads/certs/MDEV4/Certificado-Juan-Cruz-Dominguez-Pistoia-4560a09dd3.pdf",
+        link: "./sources/Certificado_AICOURSE.pdf",
         active: false
     },
     {
