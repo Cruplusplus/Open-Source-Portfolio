@@ -222,13 +222,17 @@ async function translateAllData(toLang = 'en') {
     }
 
     if (queue.length > 0) {
-        for (const text of queue) {
-            await translateText(text, 'es', toLang);
-            await new Promise(r => setTimeout(r, 50));
+        // Batched parallel translation (concurrency = 6) — no artificial delay
+        const CONCURRENCY = 6;
+        for (let i = 0; i < queue.length; i += CONCURRENCY) {
+            const batch = queue.slice(i, i + CONCURRENCY);
+            await Promise.all(batch.map(text => translateText(text, 'es', toLang)));
         }
 
         if (currentLang === toLang) {
-            updateI18nDOM();
+            // Single instant re-render without crossfade animation
+            updateI18nDOM(false);
+            updateAboutSection();
             renderFilters();
             renderProjects();
             renderSkills();
@@ -286,7 +290,7 @@ function updateI18nDOM(animate = false) {
     }, 100);
 }
 
-function setLanguage(lang) {
+async function setLanguage(lang) {
     currentLang = lang;
     document.documentElement.lang = lang;
 
@@ -323,35 +327,38 @@ function setLanguage(lang) {
 
     currentFilter = getI18nText('filter_all') || 'Todos';
 
+    // Preload critical above-the-fold keys in parallel BEFORE first render
+    // This ensures Hero, About, Nav, Section titles are in EN on first paint
+    if (lang !== 'es' && typeof I18N !== 'undefined') {
+        const criticalKeys = [
+            'hero_role', 'hero_desc',
+            'section_about', 'about_p1', 'about_p2', 'about_p3',
+            'about_highlights_title', 'about_highlight_1', 'about_highlight_2', 'about_highlight_3',
+            'nav_start', 'nav_projects', 'nav_stack', 'nav_path', 'nav_about', 'nav_contact',
+            'section_projects', 'section_stack', 'section_path', 'section_contact',
+            'btn_explore', 'btn_code', 'btn_demo', 'filter_all',
+            'contact_title', 'contact_subtitle', 'btn_copy_email',
+            'footer_text', 'status_badge', 'btn_cv'
+        ];
+        const criticalPromises = criticalKeys
+            .filter(k => I18N[k])
+            .map(k => translateText(I18N[k], 'es', lang));
+        await Promise.all(criticalPromises);
+    }
+
     updateI18nDOM(true);
     renderFilters();
     renderProjects();
     renderSkills();
     renderTimeline();
 
-    // Prioritize immediate hero translations if not cached yet
-    if (lang !== 'es' && typeof I18N !== 'undefined') {
-        Promise.all([
-            translateText(I18N.hero_role, 'es', lang),
-            translateText(I18N.hero_desc, 'es', lang)
-        ]).then(([transRole, transBio]) => {
-            if (currentLang !== lang) return;
-            const roleEl = document.querySelector('.hero-role');
-            const bioEl = document.querySelector('.hero-bio');
-            if (roleEl && transRole) roleEl.innerHTML = transRole;
-            if (bioEl && transBio) {
-                bioEl.innerHTML = `${transBio}<span class="typewriter-cursor" aria-hidden="true"></span>`;
-                syncCursorBlink();
-            }
-        });
-    }
+    // Force re-render About section to guarantee content visibility
+    updateAboutSection();
 
+    // Background batch translation for remaining keys
     if (lang === 'en') {
         translateAllData('en');
     }
-
-    // Force re-render About section to guarantee content visibility
-    updateAboutSection();
 }
 
 // Containers
